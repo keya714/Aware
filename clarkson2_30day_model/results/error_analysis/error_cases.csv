@@ -1,0 +1,4 @@
+user_id,split,method,failure_type,genuine_windows,impostor_windows,frr,far,hypothesis
+959726,stage_2,lora,high genuine rejection,1,11939,1.0,0.0769746209900326,temporal behavior drift or sparse later-stage enrollment; requires score-distribution inspection
+118630,stage_2,full_finetune,high genuine rejection,1,11939,1.0,0.1701985090878633,temporal behavior drift or sparse later-stage enrollment; requires score-distribution inspection
+936327,stage_2,ROME,security trade-off,66,11877,0.4545454545454545,0.2220257640818388,edit moved the user's representation toward later behavior but also reduced impostor separation

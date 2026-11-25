@@ -28,7 +28,8 @@ def main():
     train_mask = base_meta.split.eq("train").to_numpy()
     prototypes = {str(u): z_base[np.where(train_mask & (base_meta.user_id.astype(str).to_numpy() == str(u)))[0]].mean(0) for u in base_meta.loc[train_mask, "user_id"].astype(str).unique()}
     test_mask = base_meta.split.eq("test").to_numpy()
-    threshold = 1.1885696649551392
+    threshold_path = RESULTS / "protocol_audit" / "protocol_audit.json"
+    threshold = json.loads(threshold_path.read_text(encoding="utf-8"))["global_threshold"] if threshold_path.exists() else 1.1885696649551392
     rows=[]
     for user, p in prototypes.items():
         test_dist = np.linalg.norm(z_base[test_mask & (base_meta.user_id.astype(str).to_numpy() == user)] - p, axis=1)

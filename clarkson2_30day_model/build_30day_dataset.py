@@ -40,7 +40,8 @@ def main():
             for local_i in range(len(group) // WINDOW_PAIRS):
                 row = group.iloc[local_i * WINDOW_PAIRS:(local_i + 1) * WINDOW_PAIRS]
                 s = summary(row)
-                s.update({"user_id": user, "segment_id": int(segment), "burst_id": int(burst), "window_index": window_count,
+                s.update({"user_id": user, "pair_start_id": str(row.pair_id.iloc[0]), "pair_end_id": str(row.pair_id.iloc[-1]),
+                          "segment_id": int(segment), "burst_id": int(burst), "window_index": window_count,
                           "start_elapsed_seconds": float((row.press_timestamp_100ns.iloc[0] - first) / 1e7), "end_elapsed_seconds": float((row.press_timestamp_100ns.iloc[-1] - first) / 1e7)})
                 all_windows.append(s); window_count += 1
         user_report.append({"user_id": user, "first_timestamp_100ns": first, "available_days": float((original_last-first)/1e7/86400) if first is not None and original_last is not None else 0.0, "pairs_after_30day_cap": int(len(d)), "windows": window_count})
@@ -58,7 +59,7 @@ def main():
     else: w["window_id"] = []; w["split"] = []
     for c in ["hold_mean","hold_std","hold_median","hold_q25","hold_q75","press_to_press_mean","press_to_press_std","release_to_press_mean","release_to_press_std","inter_event_mean","inter_event_std","typing_rate"]:
         tr=pd.to_numeric(w.loc[w.split=="train",c],errors="coerce"); mu=tr.mean(); sd=tr.std(); w["z_"+c]=(pd.to_numeric(w[c],errors="coerce")-mu)/(sd if pd.notna(sd) and sd>1e-9 else 1.0)
-    cols=["user_id","window_id","segment_id","burst_id","window_index","start_elapsed_seconds","end_elapsed_seconds","pair_count","hold_mean","hold_std","hold_median","hold_q25","hold_q75","press_to_press_mean","press_to_press_std","release_to_press_mean","release_to_press_std","inter_event_mean","inter_event_std","typing_rate","split"]+[c for c in w.columns if c.startswith("z_")]
+    cols=["user_id","window_id","pair_start_id","pair_end_id","segment_id","burst_id","window_index","start_elapsed_seconds","end_elapsed_seconds","pair_count","hold_mean","hold_std","hold_median","hold_q25","hold_q75","press_to_press_mean","press_to_press_std","release_to_press_mean","release_to_press_std","inter_event_mean","inter_event_std","typing_rate","split"]+[c for c in w.columns if c.startswith("z_")]
     w[cols].to_csv(OUT / "windows_normalized.csv",index=False)
     users=pd.DataFrame(user_report); users.to_csv(OUT / "user_30day_report.csv",index=False); users.user_id.to_csv(OUT/"all_users.txt",index=False,header=False)
     (OUT/"pipeline_config.json").write_text(json.dumps({"cap_days":30,"window_pairs":50,"window_stride":50,"train_fraction":.6,"adapt_fraction":.2,"source":"clean_events after original cleaning"},indent=2),encoding="utf-8")

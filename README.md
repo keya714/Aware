@@ -51,10 +51,35 @@ python clarkson2_30day_model/build_30day_dataset.py
 python clarkson2_attention_model/prepare_sequences.py
 python clarkson2_attention_model/train_attention.py --seed 228
 python clarkson2_30day_model/evaluate_remaining_stages.py
+python clarkson2_30day_model/validate_protocol.py
+python clarkson2_30day_model/fine_tuning.py --epochs 5 --seeds 228 229 230
 python clarkson2_30day_model/analyze_user_drift.py
 python clarkson2_30day_model/causal_trace_stage1.py
 python clarkson2_30day_model/model_editing.py --v-steps 20 --adaptation-size 64 --replay-size 64
 python scripts/make_rubric_figures.py
+
+### Reproduce Checkpoint 2/3 report
+
+The single report command runs the validation tests, rebuilds the corrected
+FIFO dataset and model, runs the three-seed fine-tuning comparison and ROME,
+regenerates audits/figures, writes the TeX report, and compiles the PDF:
+
+```powershell
+python scripts/reproduce_checkpoint.py --epochs 1
+```
+
+To regenerate only the report-facing artifacts from existing model outputs:
+
+```powershell
+python scripts/reproduce_checkpoint.py --skip-experiments
+```
+
+The stable report outputs are
+`output/latex/AWARe_Checkpoint2_updated.tex` and
+`output/pdf/AWARe_Checkpoint2_updated.pdf`. Protocol audits are under
+`clarkson2_30day_model/results/protocol_audit/`, fine-tuning outputs under
+`clarkson2_30day_model/results/fine_tuning/`, and error-analysis artifacts
+under `clarkson2_30day_model/results/error_analysis/`.
 ```
 
 The main saved artifacts are under
@@ -62,6 +87,27 @@ The main saved artifacts are under
 `remaining_stage_metrics.csv`, `user_drift_summary.json`, causal-tracing
 outputs, and model-editing metrics. Report figures are written to
 `clarkson2_30day_model/figures/`.
+
+## Corrected pairing and checkpoint validation
+
+Rebuild the cleaned event files with stable pair identifiers and compare FIFO,
+LIFO, and conservative non-overlap policies with:
+
+```powershell
+python clarkson2_preprocessing/rebuild_clean_dataset.py
+python clarkson2_30day_model/build_30day_dataset.py
+python clarkson2_attention_model/prepare_sequences.py --data-dir clarkson2_30day_model/outputs/final_clean_dataset --out-dir clarkson2_30day_model/results
+```
+
+The selected FIFO policy now updates release state before computing the next
+release-to-press interval. `pairing_policy_audit.csv` records policy quality
+metrics without using model performance. `validate_protocol.py` produces the
+fixed-global versus locally optimized threshold table and split-integrity audit
+under `clarkson2_30day_model/results/protocol_audit/`.
+
+Fine-tuning uses Stage 1 only and holds out Stages 2 and 3. It compares full
+fine-tuning, last-layer tuning, and LoRA against the existing ROME results;
+outputs are under `clarkson2_30day_model/results/fine_tuning/`.
 
 ## Clarkson II preprocessing
 

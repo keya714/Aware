@@ -51,7 +51,7 @@ def main():
     Xcontrol=torch.from_numpy(((base["X"][control_ix]-mean)/std).astype(np.float32))
     rows=[]
     for name,layer in layers.items():
-        patched,_=run_with_patch(model,Xtarget,layer,ref[name]); dist=np.linalg.norm(patched-prototype,axis=1); rows.append({"intervention":name,"reference_user":TARGET,"n_target_windows":len(dist),"baseline_mean_distance":float(baseline_dist.mean()),"patched_mean_distance":float(dist.mean()),"distance_recovery":float(baseline_dist.mean()-dist.mean()),"recovery_fraction":float((baseline_dist.mean()-dist.mean())/baseline_dist.mean()),"patched_frr_relative_to_baseline":float(np.mean(dist>1.1885696649551392))})
+        patched,_=run_with_patch(model,Xtarget,layer,ref[name]); dist=np.linalg.norm(patched-prototype,axis=1); threshold_path=RESULTS / "protocol_audit" / "protocol_audit.json"; threshold=json.loads(threshold_path.read_text(encoding="utf-8"))["global_threshold"] if threshold_path.exists() else 1.1885696649551392; rows.append({"intervention":name,"reference_user":TARGET,"n_target_windows":len(dist),"baseline_mean_distance":float(baseline_dist.mean()),"patched_mean_distance":float(dist.mean()),"distance_recovery":float(baseline_dist.mean()-dist.mean()),"recovery_fraction":float((baseline_dist.mean()-dist.mean())/baseline_dist.mean()),"patched_frr_relative_to_baseline":float(np.mean(dist>threshold))})
         wrong,_=run_with_patch(model,Xtarget,layer,ref[name]); # overwritten below with explicit wrong reference
         wrong_ref=collect_reference(model,Xcontrol,layer); wrong_z,_=run_with_patch(model,Xtarget,layer,wrong_ref); wrong_dist=np.linalg.norm(wrong_z-prototype,axis=1)
         rows[-1]["wrong_user_control_distance"] = float(wrong_dist.mean())

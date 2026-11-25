@@ -29,24 +29,30 @@ class AttentionEncoder(nn.Module):
         return z
 
 def verification_metrics(emb, meta, split):
-    rows = meta[meta.split == split].reset_index()
-    e = emb[rows["index"].to_numpy()]
-    by_user = {}
-    for i, u in enumerate(rows.user_id.astype(str)):
-        by_user.setdefault(u, []).append(i)
+    """Evaluate split queries against prototypes built from training windows.
+
+    The previous implementation enrolled from the first query window of the
+    evaluated split, which made test metrics use test data for enrollment.
+    """
+    train_rows = meta[meta.split == "train"].reset_index()
+    query_rows = meta[meta.split == split].reset_index()
+    prototypes = {}
+    for user, group in train_rows.groupby(train_rows.user_id.astype(str)):
+        prototypes[str(user)] = emb[group["index"].to_numpy()].mean(axis=0)
+    by_user = {str(u): group for u, group in query_rows.groupby(query_rows.user_id.astype(str))}
     genuine, impostor = [], []
-    # Enrollment is the first training window for each user; test/adapt windows are queries.
-    for u, idx in by_user.items():
-        enroll = e[idx[0]]
-        for j in idx[1:]:
-            genuine.append(float(np.linalg.norm(enroll - e[j])))
-    users = list(by_user)
+    for u, group in by_user.items():
+        if u not in prototypes:
+            continue
+        q = emb[group["index"].to_numpy()]
+        genuine.extend(np.linalg.norm(q - prototypes[u], axis=1).astype(float).tolist())
+    users = [u for u in by_user if u in prototypes]
     for u in users:
-        enroll = e[by_user[u][0]]
+        enroll = prototypes[u]
         for v in users:
             if u != v:
-                for j in by_user[v][:max(1, min(5, len(by_user[v])) )]:
-                    impostor.append(float(np.linalg.norm(enroll - e[j])))
+                q = emb[by_user[v]["index"].to_numpy()[:max(1, min(5, len(by_user[v])) )]]
+                impostor.extend(np.linalg.norm(q - enroll, axis=1).astype(float).tolist())
     scores = np.array(genuine + impostor)
     labels = np.array([1] * len(genuine) + [0] * len(impostor))
     thresholds = np.unique(scores)
@@ -115,7 +121,7 @@ def main():
     best_epoch = 0
     epochs_without_improvement = 0
     best_path = RESULTS / "attention_model_best.pt"
-    if best_path.exists():
+    if best_path.exists() and not args.from_scratch:
         best_checkpoint = torch.load(best_path, map_location="cpu", weights_only=False)
         best_validation = best_checkpoint.get("validation", {})
         if best_validation.get("eer_approx") is not None:

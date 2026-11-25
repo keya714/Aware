@@ -1,0 +1,458 @@
+{
+  "pair_endpoint_split_conflicts": [],
+  "pair_endpoint_conflict_count": 0,
+  "window_id_unique": true,
+  "chronology": [
+    {
+      "user_id": "118630",
+      "chronological": true,
+      "windows": 121
+    },
+    {
+      "user_id": "123597",
+      "chronological": true,
+      "windows": 1138
+    },
+    {
+      "user_id": "132109",
+      "chronological": true,
+      "windows": 240
+    },
+    {
+      "user_id": "132522",
+      "chronological": true,
+      "windows": 73
+    },
+    {
+      "user_id": "140132",
+      "chronological": true,
+      "windows": 822
+    },
+    {
+      "user_id": "150191",
+      "chronological": true,
+      "windows": 562
+    },
+    {
+      "user_id": "160180",
+      "chronological": true,
+      "windows": 847
+    },
+    {
+      "user_id": "163748",
+      "chronological": true,
+      "windows": 149
+    },
+    {
+      "user_id": "172020",
+      "chronological": true,
+      "windows": 160
+    },
+    {
+      "user_id": "175323",
+      "chronological": true,
+      "windows": 32
+    },
+    {
+      "user_id": "179861",
+      "chronological": true,
+      "windows": 1
+    },
+    {
+      "user_id": "185546",
+      "chronological": true,
+      "windows": 19
+    },
+    {
+      "user_id": "198810",
+      "chronological": true,
+      "windows": 347
+    },
+    {
+      "user_id": "199679",
+      "chronological": true,
+      "windows": 38
+    },
+    {
+      "user_id": "200355",
+      "chronological": true,
+      "windows": 202
+    },
+    {
+      "user_id": "204416",
+      "chronological": true,
+      "windows": 140
+    },
+    {
+      "user_id": "214875",
+      "chronological": true,
+      "windows": 1
+    },
+    {
+      "user_id": "215443",
+      "chronological": true,
+      "windows": 69
+    },
+    {
+      "user_id": "25563",
+      "chronological": true,
+      "windows": 82
+    },
+    {
+      "user_id": "262178",
+      "chronological": true,
+      "windows": 3
+    },
+    {
+      "user_id": "268386",
+      "chronological": true,
+      "windows": 823
+    },
+    {
+      "user_id": "284695",
+      "chronological": true,
+      "windows": 408
+    },
+    {
+      "user_id": "315209",
+      "chronological": true,
+      "windows": 15
+    },
+    {
+      "user_id": "353108",
+      "chronological": true,
+      "windows": 677
+    },
+    {
+      "user_id": "362153",
+      "chronological": true,
+      "windows": 104
+    },
+    {
+      "user_id": "369510",
+      "chronological": true,
+      "windows": 3
+    },
+    {
+      "user_id": "372603",
+      "chronological": true,
+      "windows": 659
+    },
+    {
+      "user_id": "379016",
+      "chronological": true,
+      "windows": 53
+    },
+    {
+      "user_id": "403222",
+      "chronological": true,
+      "windows": 341
+    },
+    {
+      "user_id": "417934",
+      "chronological": true,
+      "windows": 5720
+    },
+    {
+      "user_id": "418711",
+      "chronological": true,
+      "windows": 231
+    },
+    {
+      "user_id": "435832",
+      "chronological": true,
+      "windows": 605
+    },
+    {
+      "user_id": "441582",
+      "chronological": true,
+      "windows": 582
+    },
+    {
+      "user_id": "459906",
+      "chronological": true,
+      "windows": 252
+    },
+    {
+      "user_id": "465234",
+      "chronological": true,
+      "windows": 21
+    },
+    {
+      "user_id": "472557",
+      "chronological": true,
+      "windows": 1727
+    },
+    {
+      "user_id": "473072",
+      "chronological": true,
+      "windows": 72
+    },
+    {
+      "user_id": "547844",
+      "chronological": true,
+      "windows": 18
+    },
+    {
+      "user_id": "562519",
+      "chronological": true,
+      "windows": 375
+    },
+    {
+      "user_id": "58036",
+      "chronological": true,
+      "windows": 158
+    },
+    {
+      "user_id": "600436",
+      "chronological": true,
+      "windows": 411
+    },
+    {
+      "user_id": "624698",
+      "chronological": true,
+      "windows": 27
+    },
+    {
+      "user_id": "631297",
+      "chronological": true,
+      "windows": 9
+    },
+    {
+      "user_id": "631580",
+      "chronological": true,
+      "windows": 9
+    },
+    {
+      "user_id": "64469",
+      "chronological": true,
+      "windows": 209
+    },
+    {
+      "user_id": "64562",
+      "chronological": true,
+      "windows": 458
+    },
+    {
+      "user_id": "656428",
+      "chronological": true,
+      "windows": 14
+    },
+    {
+      "user_id": "681745",
+      "chronological": true,
+      "windows": 929
+    },
+    {
+      "user_id": "708224",
+      "chronological": true,
+      "windows": 68
+    },
+    {
+      "user_id": "710535",
+      "chronological": true,
+      "windows": 63
+    },
+    {
+      "user_id": "714967",
+      "chronological": true,
+      "windows": 154
+    },
+    {
+      "user_id": "720396",
+      "chronological": true,
+      "windows": 12
+    },
+    {
+      "user_id": "720842",
+      "chronological": true,
+      "windows": 12
+    },
+    {
+      "user_id": "726027",
+      "chronological": true,
+      "windows": 7101
+    },
+    {
+      "user_id": "728498",
+      "chronological": true,
+      "windows": 26
+    },
+    {
+      "user_id": "731275",
+      "chronological": true,
+      "windows": 3687
+    },
+    {
+      "user_id": "733961",
+      "chronological": true,
+      "windows": 1113
+    },
+    {
+      "user_id": "734871",
+      "chronological": true,
+      "windows": 763
+    },
+    {
+      "user_id": "740329",
+      "chronological": true,
+      "windows": 53
+    },
+    {
+      "user_id": "748081",
+      "chronological": true,
+      "windows": 341
+    },
+    {
+      "user_id": "748549",
+      "chronological": true,
+      "windows": 167
+    },
+    {
+      "user_id": "756382",
+      "chronological": true,
+      "windows": 40
+    },
+    {
+      "user_id": "76383",
+      "chronological": true,
+      "windows": 38
+    },
+    {
+      "user_id": "797726",
+      "chronological": true,
+      "windows": 16
+    },
+    {
+      "user_id": "808884",
+      "chronological": true,
+      "windows": 2531
+    },
+    {
+      "user_id": "817580",
+      "chronological": true,
+      "windows": 57
+    },
+    {
+      "user_id": "82889",
+      "chronological": true,
+      "windows": 887
+    },
+    {
+      "user_id": "836222",
+      "chronological": true,
+      "windows": 239
+    },
+    {
+      "user_id": "840180",
+      "chronological": true,
+      "windows": 48
+    },
+    {
+      "user_id": "84500",
+      "chronological": true,
+      "windows": 394
+    },
+    {
+      "user_id": "846718",
+      "chronological": true,
+      "windows": 319
+    },
+    {
+      "user_id": "850304",
+      "chronological": true,
+      "windows": 156
+    },
+    {
+      "user_id": "857069",
+      "chronological": true,
+      "windows": 2
+    },
+    {
+      "user_id": "861335",
+      "chronological": true,
+      "windows": 150
+    },
+    {
+      "user_id": "864651",
+      "chronological": true,
+      "windows": 323
+    },
+    {
+      "user_id": "867544",
+      "chronological": true,
+      "windows": 2
+    },
+    {
+      "user_id": "876061",
+      "chronological": true,
+      "windows": 424
+    },
+    {
+      "user_id": "917826",
+      "chronological": true,
+      "windows": 470
+    },
+    {
+      "user_id": "931304",
+      "chronological": true,
+      "windows": 241
+    },
+    {
+      "user_id": "936327",
+      "chronological": true,
+      "windows": 158
+    },
+    {
+      "user_id": "941227",
+      "chronological": true,
+      "windows": 457
+    },
+    {
+      "user_id": "955036",
+      "chronological": true,
+      "windows": 140
+    },
+    {
+      "user_id": "959726",
+      "chronological": true,
+      "windows": 518
+    },
+    {
+      "user_id": "95977",
+      "chronological": true,
+      "windows": 22
+    },
+    {
+      "user_id": "964401",
+      "chronological": true,
+      "windows": 86
+    },
+    {
+      "user_id": "966358",
+      "chronological": true,
+      "windows": 116
+    },
+    {
+      "user_id": "97562",
+      "chronological": true,
+      "windows": 248
+    },
+    {
+      "user_id": "981680",
+      "chronological": true,
+      "windows": 6
+    },
+    {
+      "user_id": "991447",
+      "chronological": true,
+      "windows": 198
+    }
+  ],
+  "scaler_mean_matches_checkpoint": true,
+  "global_threshold": 0.9335782527923584,
+  "calibration": "last 20% of each user's training windows; prototypes from first 80%",
+  "one_window_embargo_rule": "remove last train, first and last adaptation, and first test window per user",
+  "one_window_embargo_removed": 339,
+  "one_window_embargo_remaining": 41463
+}

@@ -1,0 +1,23 @@
+{
+  "methods": [
+    "full_finetune",
+    "last_layer",
+    "lora"
+  ],
+  "seeds": [
+    228,
+    229,
+    230
+  ],
+  "epochs": 1,
+  "learning_rate": 0.001,
+  "optimizer": "AdamW",
+  "batch_size": 256,
+  "weight_decay": 0.0001,
+  "adaptation_data": "Stage 1 only",
+  "selection_data": "training calibration only",
+  "held_out_data": [
+    "Stage 2",
+    "Stage 3"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "pairing_policy": "fifo",
+  "window_pairs": 50,
+  "split": "chronological 60/20/20 per user",
+  "same_user_across_splits": true,
+  "global_threshold": 0.9335782527923584,
+  "calibration": "last 20% of each user's training windows; prototypes from first 80%",
+  "embargo": "remove last train, first and last adaptation, and first test window per user",
+  "scaler": "training windows only",
+  "model_checkpoint": "C:\\Users\\keyar\\Documents\\GradSem3\\Biometric\\Term Project\\clarkson2_30day_model\\results\\attention_model_best.pt",
+  "source_artifacts": [
+    "sequence_metadata.csv",
+    "remaining_stage_metadata.csv",
+    "pairing_policy_audit.csv",
+    "threshold_comparison.csv"
+  ]
+}

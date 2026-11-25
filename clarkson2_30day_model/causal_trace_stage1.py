@@ -23,7 +23,8 @@ import sys
 sys.path.insert(0, str(ROOT / "clarkson2_attention_model"))
 from train_attention import AttentionEncoder
 
-THRESHOLD = 1.1885696649551392
+_threshold_path = RESULTS / "protocol_audit" / "protocol_audit.json"
+THRESHOLD = json.loads(_threshold_path.read_text(encoding="utf-8"))["global_threshold"] if _threshold_path.exists() else 1.1885696649551392
 
 
 def load_model():

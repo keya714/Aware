@@ -4,13 +4,13 @@
   "n_eligible_users": 35,
   "n_users_with_results": 33,
   "stage_2": {
-    "wilcoxon_statistic": 78.0,
-    "p_value": 0.0011088607321185246,
+    "wilcoxon_statistic": 528.0,
+    "p_value": 3.976442071346362e-07,
     "n_users": 33
   },
   "stage_3": {
-    "wilcoxon_statistic": 44.0,
-    "p_value": 0.005431112352407814,
+    "wilcoxon_statistic": 528.0,
+    "p_value": 3.9676561336219917e-07,
     "n_users": 33
   }
 }

@@ -1,0 +1,4 @@
+pairing_policy,valid_pairs,release_to_press_nonnull,release_to_press_median,unmatched_releases,unmatched_presses,negative_holds,long_holds,long_flights,timestamp_backsteps,overlapping_presses_rejected,median_release_to_press_median
+fifo,5446492,5446309,12.6572539,19587,3790444,0,4926669,51988,21,0,0.11780099999999999
+lifo,10287142,10286986,14.3224381,19587,3790444,0,12841,125166,21,0,0.12879190000000001
+nonoverlap,10081986,10081827,13.9923621,219048,136,0,21384,122318,21,4590913,0.12842104999999998

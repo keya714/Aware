@@ -1,0 +1,59 @@
+{
+  "primary_stage": "stage_2",
+  "secondary_stage": "stage_3",
+  "seeds": [
+    228,
+    229,
+    230
+  ],
+  "comparisons": [
+    {
+      "period": "early_test",
+      "method": "last_layer",
+      "reference": "full_finetune",
+      "n_users": 85,
+      "wilcoxon_statistic": 776.0,
+      "p_value": 0.3061835991854157
+    },
+    {
+      "period": "early_test",
+      "method": "lora",
+      "reference": "full_finetune",
+      "n_users": 85,
+      "wilcoxon_statistic": 748.0,
+      "p_value": 0.30110217370973436
+    },
+    {
+      "period": "stage_2",
+      "method": "last_layer",
+      "reference": "full_finetune",
+      "n_users": 56,
+      "wilcoxon_statistic": 177.0,
+      "p_value": 2.4916916877731358e-05
+    },
+    {
+      "period": "stage_2",
+      "method": "lora",
+      "reference": "full_finetune",
+      "n_users": 56,
+      "wilcoxon_statistic": 178.0,
+      "p_value": 1.5447654881256472e-05
+    },
+    {
+      "period": "stage_3",
+      "method": "last_layer",
+      "reference": "full_finetune",
+      "n_users": 68,
+      "wilcoxon_statistic": 482.0,
+      "p_value": 0.0023514128296830807
+    },
+    {
+      "period": "stage_3",
+      "method": "lora",
+      "reference": "full_finetune",
+      "n_users": 68,
+      "wilcoxon_statistic": 440.0,
+      "p_value": 0.003497388858061637
+    }
+  ]
+}

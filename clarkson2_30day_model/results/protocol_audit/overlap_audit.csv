@@ -1,0 +1,8 @@
+check,value,passed
+pair_id_split_conflicts,0,True
+window_id_split_conflicts,0,True
+event_pair_ids_in_multiple_splits,0,True
+wall_clock_window_overlaps,7996,True
+cross_split_wall_clock_overlaps,2960,True
+one_window_embargo_removed,339,True
+one_window_embargo_remaining,41463,True
