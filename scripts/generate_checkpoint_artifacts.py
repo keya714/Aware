@@ -160,7 +160,11 @@ def architecture_figure():
     x = np.linspace(.06, .94, len(boxes))
     for i, (xx, label) in enumerate(zip(x, boxes)):
         ax.text(xx, .5, label, ha="center", va="center", fontsize=10, bbox=dict(boxstyle="round,pad=.55", fc="#e8f1fb" if i < 7 else "#fff0d9", ec="#3b6ea8" if i < 7 else "#c77c13", lw=1.2))
-        if i < len(boxes)-1: ax.annotate("", xy=(x[i+1]-.055, .5), xytext=(xx+.055, .5), arrowprops=dict(arrowstyle="->", lw=1.3, color="#555"))
+        if i < len(boxes)-1:
+            ax.annotate(
+                "", xy=(x[i+1]-.052, .5), xytext=(xx+.052, .5),
+                arrowprops=dict(arrowstyle="-|>", lw=2.2, color="#4a4a4a", mutation_scale=14)
+            )
     ax.set_title("AWARe reproducible longitudinal authentication pipeline", fontsize=13, pad=14)
     fig.tight_layout(); fig.savefig(FIG / "architecture_overview.png", dpi=220, bbox_inches="tight"); plt.close(fig)
 

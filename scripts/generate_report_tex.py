@@ -51,6 +51,20 @@ def rome_matched_table():
     ])
 
 
+def stage_table():
+    d = pd.read_csv(R / "remaining_stage_metadata.csv")
+    roles = {
+        "stage_1": "First later interval; adaptation and drift ranking",
+        "stage_2": "Second later interval; primary held-out evaluation",
+        "stage_3": "Third later interval; secondary held-out evaluation",
+    }
+    rows = []
+    for stage in ["stage_1", "stage_2", "stage_3"]:
+        g = d[d.stage == stage]
+        rows.append(f"{stage.replace('_', ' ').title()} & {roles[stage]} & {len(g):,} & {g.user_id.astype(str).nunique()}\\\\")
+    return "\n".join(rows)
+
+
 def counts_table():
     d = pd.read_csv(R / "protocol_audit/threshold_comparison.csv")
     rows = []
@@ -100,10 +114,10 @@ Behavioral biometric authentication is evaluated most credibly when the data con
 \section{Introduction}
 Keystroke dynamics offers passive and inexpensive behavioral authentication, but a user's typing behavior is not stationary. Fatigue, device context, task, and time can move the genuine score distribution away from the enrollment distribution. A useful longitudinal study therefore needs three properties: a trustworthy event-to-feature pipeline, a chronological evaluation that prevents event reuse, and an operational decision threshold that is not reoptimized after observing each future period.
 
-This report responds directly to the Checkpoint 1 feedback. The contributions are: (i) a corrected release-to-press feature and policy audit; (ii) event, pair, window, chronology, and boundary-embargo checks; (iii) an explicitly fixed global threshold contrasted with local diagnostic thresholds; (iv) a full comparison of frozen inference, ROME editing, full fine-tuning, last-layer tuning, and LoRA; and (v) reproducible artifacts, figures, and a generated two-column paper.
+This report responds directly to the Checkpoint 1 feedback. The contributions are: (i) a corrected release-to-press feature and policy audit; (ii) event, pair, window, chronology, and boundary-embargo checks; (iii) an explicitly fixed global threshold contrasted with local diagnostic thresholds; and (iv) a full comparison of frozen inference, ROME editing, full fine-tuning, last-layer tuning, and LoRA.
 
 \section{Changes Since Checkpoint 1}
-The original implementation computed release-to-press from a state variable that was not updated after a valid release. The corrected implementation updates \texttt{previous\_release} for every valid release, emits stable identifiers of the form \texttt{user:segment:burst:pair}, and rebuilds the cleaned events, windows, sequences, scaler, baseline, ROME analysis, and fine-tuning results. The new protocol also audits event and window reuse, reports wall-clock overlap separately from pair reuse, removes one window adjacent to each split boundary as a sensitivity analysis, and makes the fixed-threshold analysis primary. All report tables are generated from CSV/JSON outputs.
+The original implementation computed release-to-press from a state variable that was not updated after a valid release. The corrected implementation updates \texttt{previous\_release} for every valid release, emits stable identifiers of the form \texttt{user:segment:burst:pair}, and rebuilds the cleaned events, windows, sequences, scaler, baseline, ROME analysis, and fine-tuning results. The new protocol also audits event and window reuse, reports wall-clock overlap separately from pair reuse, removes one window adjacent to each split boundary as a sensitivity analysis, and makes the fixed-threshold analysis primary.
 
 \section{Related Work}
 Keystroke dynamics has been studied as a behavioral biometric since early work on habitual typing rhythm \cite{monrose2000,revett2009}. These studies established that timing patterns can distinguish users, but their evaluation settings generally emphasize verification performance under a relatively short or fixed collection protocol. Benchmark comparisons show that anomaly-detection performance is sensitive to both algorithm and protocol choices \cite{killourhy2009}; this motivates treating data construction, chronology, and threshold selection as part of the experiment rather than as implementation details.
@@ -114,7 +128,7 @@ Unlike prior studies that optimize or report thresholds independently for each e
 
 \begin{table}[t]
 \centering\scriptsize
-\caption{Comparison with related directions. The present study emphasizes longitudinal drift, fixed threshold transfer, and event-level leakage controls.}
+\caption{Comparison with related directions. KD denotes keystroke dynamics. The present study emphasizes longitudinal drift, fixed threshold transfer, and event-level leakage controls.}
 \resizebox{\columnwidth}{!}{%
 \begin{tabular}{p{.18\columnwidth}p{.22\columnwidth}p{.24\columnwidth}p{.25\columnwidth}}
 \toprule
@@ -137,6 +151,24 @@ Model editing & localized neural adaptation & recovery can trade against imposto
 \caption{Reproducible AWARe pipeline. The scaler and enrollment prototypes are learned from training data; later periods are evaluation or adaptation inputs only.}
 \end{figure}
 The Clarkson II events are converted to valid press/release pairs, grouped into bursts, and divided into non-overlapping windows of 50 pairs. Each window contains hold time, press-to-press time, release-to-press time, and inter-event time statistics. The encoder is a timing-only Transformer with a 32-dimensional embedding. A user prototype is the mean embedding of that user's original training windows, and authentication accepts a query when its distance to the claimed prototype is at most the threshold.
+
+The first-30-day capped dataset retains each user's events from that user's first timestamp through the first 30 calendar days. Windows are ordered chronologically per user and divided into 60\% training, 20\% adaptation/calibration, and 20\% first-30-day test data. After day 30, each user's remaining timestamps are divided into three equal chronological intervals. These user-specific relative stages are not fixed global periods such as days 30--60, 60--90, and 90--120; their durations differ because users have different amounts of remaining activity.
+
+\begin{table}[t]
+\centering\scriptsize
+\caption{Longitudinal stages constructed from post-30-day activity. Counts are generated from the current stage metadata.}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{p{.16\columnwidth}p{.48\columnwidth}rr}
+\toprule
+Stage & Role & Windows & Users \\
+\midrule
+__STAGE_ROWS__
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+Stage 1 is the adaptation and drift-ranking interval. ROME uses Stage 1 to construct a rank-one edit to the second Transformer layer's feed-forward projection. Full fine-tuning, last-layer tuning, and LoRA also use Stage 1 as their adaptation data. Stage 2 is the primary held-out evaluation interval, and Stage 3 is the secondary held-out evaluation interval. After adaptation, enrollment prototypes are still computed from the original first-30-day training windows.
 
 For a window $X$, the encoder produces a compact representation
 \begin{equation}
@@ -330,7 +362,7 @@ This checkpoint now connects the professor's data-integrity concerns to a reprod
 \end{thebibliography}
 \end{document}
 '''
-    replacements = {"__PAIR_ROWS__": pair_rows, "__PROTOCOL_ROWS__": protocol_table(), "__METHOD_ROWS__": method_table(), "__ROME_MATCHED_ROWS__": rome_matched_table(), "__COUNT_ROWS__": counts_table(), "__ERROR_CASE_ROWS__": error_case_table(), "__VALID_PAIRS__": f"{int(dist['total_pairs']):,}", "__RTP_NONNULL__": f"{int(dist['n']):,}", "__RTP_FRACTION__": f"{100*dist['non_null_fraction']:.2f}", "__RTP_MEDIAN__": f"{dist['seconds']['median']:.3f}", "__RTP_P95__": f"{dist['seconds']['p95']:.3f}", "__RTP_P99__": f"{dist['seconds']['p99']:.3f}", "__ROME_S2_FRR__": f"{r2.macro_frr_reduction_pp:.2f}", "__ROME_S2_FAR__": f"{r2.macro_far_increase_pp:.2f}", "__ROME_S3_FRR__": f"{r3.macro_frr_reduction_pp:.2f}", "__ROME_S3_FAR__": f"{r3.macro_far_increase_pp:.2f}", "__FULL_S2_FRR__": f"{100*full2.mean_frr:.2f}", "__FULL_S2_FAR__": f"{100*full2.mean_far:.2f}"}
+    replacements = {"__PAIR_ROWS__": pair_rows, "__PROTOCOL_ROWS__": protocol_table(), "__METHOD_ROWS__": method_table(), "__ROME_MATCHED_ROWS__": rome_matched_table(), "__STAGE_ROWS__": stage_table(), "__COUNT_ROWS__": counts_table(), "__ERROR_CASE_ROWS__": error_case_table(), "__VALID_PAIRS__": f"{int(dist['total_pairs']):,}", "__RTP_NONNULL__": f"{int(dist['n']):,}", "__RTP_FRACTION__": f"{100*dist['non_null_fraction']:.2f}", "__RTP_MEDIAN__": f"{dist['seconds']['median']:.3f}", "__RTP_P95__": f"{dist['seconds']['p95']:.3f}", "__RTP_P99__": f"{dist['seconds']['p99']:.3f}", "__ROME_S2_FRR__": f"{r2.macro_frr_reduction_pp:.2f}", "__ROME_S2_FAR__": f"{r2.macro_far_increase_pp:.2f}", "__ROME_S3_FRR__": f"{r3.macro_frr_reduction_pp:.2f}", "__ROME_S3_FAR__": f"{r3.macro_far_increase_pp:.2f}", "__FULL_S2_FRR__": f"{100*full2.mean_frr:.2f}", "__FULL_S2_FAR__": f"{100*full2.mean_far:.2f}"}
     for key, value in replacements.items(): text = text.replace(key, value)
     (OUT / "AWARe_Checkpoint2_updated.tex").write_text(text, encoding="utf-8")
     print(OUT / "AWARe_Checkpoint2_updated.tex")
