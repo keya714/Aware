@@ -10,6 +10,10 @@ clarkson2_attention_model/results/sequences.npz
 logs
 *.log
 
+# Python bytecode and local caches
+__pycache__/
+*.py[cod]
+
 # Research datasets and raw/processed event data (never commit these)
 ClarksonI/
 KBOC/
