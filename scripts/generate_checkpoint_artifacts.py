@@ -9,6 +9,7 @@ import gzip, json, math
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
+from matplotlib.lines import Line2D
 
 ROOT = Path(__file__).resolve().parents[1]
 MODEL = ROOT / "clarkson2_30day_model"
@@ -129,12 +130,31 @@ def method_comparison_plots():
     # Same-axes DET-style operating-point plot. Exact score curves are saved by
     # the fine-tuning runner when available; this fallback remains honest and
     # labels the points as fixed-threshold operating points.
-    fig, ax = plt.subplots(figsize=(6.3, 5.0))
+    fig, ax = plt.subplots(figsize=(7.2, 5.4))
+    stage_markers = {"early_test": "o", "stage_2": "s", "stage_3": "^"}
     for method in methods:
         d = comp[comp.method == method]
-        ax.plot(d.far * 100, d.frr * 100, marker="o", label=method.replace("_", " "))
+        # Keep the method color consistent while using marker shape to encode
+        # the chronological evaluation stage.
+        line, = ax.plot(d.far * 100, d.frr * 100, color=None, linewidth=1.2,
+                        alpha=.65, label=method.replace("_", " "))
+        for _, r in d.iterrows():
+            ax.scatter(r.far * 100, r.frr * 100, color=line.get_color(),
+                       marker=stage_markers.get(r.period, "o"), s=58,
+                       edgecolor="white", linewidth=0.7, zorder=3)
     ax.set_xlabel("False acceptance rate (%)"); ax.set_ylabel("False rejection rate (%)")
-    ax.set_title("Fixed-threshold DET operating points"); ax.grid(alpha=.25); ax.legend(fontsize=7)
+    ax.set_title("Fixed-threshold DET operating points by stage")
+    ax.grid(alpha=.25)
+    method_legend = ax.legend(title="Method", fontsize=7, title_fontsize=8, loc="upper left")
+    ax.add_artist(method_legend)
+    stage_handles = [
+        Line2D([0], [0], marker="o", color="black", linestyle="None", markersize=6, label="Early Test"),
+        Line2D([0], [0], marker="s", color="black", linestyle="None", markersize=6, label="Stage 2 (primary holdout)"),
+        Line2D([0], [0], marker="^", color="black", linestyle="None", markersize=6, label="Stage 3 (secondary holdout)"),
+    ]
+    ax.legend(handles=stage_handles, title="Stage", fontsize=7, title_fontsize=8, loc="lower right")
+    ax.text(0.99, 0.02, "Lower-left is better", transform=ax.transAxes,
+            ha="right", va="bottom", fontsize=8, color="#444444")
     fig.tight_layout(); fig.savefig(FIG / "det_comparison.png", dpi=220); plt.close(fig)
 
 

@@ -41,6 +41,17 @@ def fixed_metrics(scores, labels, threshold):
     pred=scores<=threshold
     return {"threshold":float(threshold),"far":float(np.sum((pred==1)&(labels==0))/max(1,np.sum(labels==0))),"frr":float(np.sum((pred==0)&(labels==1))/max(1,np.sum(labels==1))),"genuine_trials":int((labels==1).sum()),"impostor_trials":int((labels==0).sum())}
 
+def threshold_curve(scores, labels):
+    """Return FAR/FRR over the same candidate thresholds used for EER."""
+    thresholds=np.unique(scores)
+    if len(thresholds)>2000:
+        thresholds=thresholds[np.linspace(0,len(thresholds)-1,2000).astype(int)]
+    rows=[]
+    for t in thresholds:
+        m=fixed_metrics(scores, labels, float(t))
+        rows.append({"threshold":float(t),"far":m["far"],"frr":m["frr"],"eer_distance":abs(m["far"]-m["frr"])})
+    return pd.DataFrame(rows)
+
 def main():
     d=np.load(RESULTS/"sequences.npz"); meta=pd.read_csv(RESULTS/"sequence_metadata.csv",dtype={"user_id":str})
     ck=torch.load(RESULTS/"attention_model_best.pt",map_location="cpu",weights_only=False); model=AttentionEncoder(); model.classifier=torch.nn.Linear(32,len(ck["users"])); model.load_state_dict(ck["model"]); model.eval()
@@ -62,7 +73,20 @@ def main():
         fit_proto[u]=z[mask].mean(0)
     cal_meta=meta.copy(); cal_meta["period"]=np.where(cal,"calibration", "other")
     cal_scores,cal_labels,_,_=score(z,cal_meta,fit_proto,"calibration")
-    global_threshold=eer(cal_scores,cal_labels)["threshold"]
+    calibration_eer=eer(cal_scores,cal_labels)
+    global_threshold=calibration_eer["threshold"]
+    curve=threshold_curve(cal_scores,cal_labels)
+    curve.to_csv(OUT/"calibration_far_frr_by_threshold.csv",index=False)
+    fig,ax=plt.subplots(figsize=(9,5))
+    ax.plot(curve.threshold,curve.far*100,label="FAR",color="#e67e22",linewidth=2)
+    ax.plot(curve.threshold,curve.frr*100,label="FRR",color="#2c6e9e",linewidth=2)
+    ax.axvline(global_threshold,color="#173b5b",linestyle="--",linewidth=1.8,label=f"Selected threshold = {global_threshold:.4f}")
+    ax.scatter([global_threshold],[calibration_eer["far"]*100],color="#173b5b",zorder=5)
+    ax.annotate(f"EER ≈ {calibration_eer['eer']*100:.2f}%",(global_threshold,calibration_eer["far"]*100),xytext=(10,12),textcoords="offset points",color="#173b5b")
+    ax.set_xlabel("Distance threshold (accept if distance ≤ threshold)")
+    ax.set_ylabel("Error rate (%)")
+    ax.set_title("Threshold calibration on enrollment-period data")
+    ax.grid(True,alpha=.25); ax.legend(); fig.tight_layout(); fig.savefig(OUT/"calibration_far_frr_vs_threshold.png",dpi=200); plt.close(fig)
     rows=[]
     for period in ["train","adapt","test"]:
         s,l,g,i=score(z,meta.rename(columns={"split":"period"}),prototypes,period); local=eer(s,l); fixed=fixed_metrics(s,l,global_threshold)

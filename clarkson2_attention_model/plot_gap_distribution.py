@@ -21,21 +21,35 @@ def main():
     counts = pd.DataFrame({"gap_bin_days": labels, "all_100_users": counts_all, "modeling_94_users": counts_model})
     counts.to_csv(RESULTS / "maximum_gap_distribution.csv", index=False)
 
-    fig, axes = plt.subplots(2, 1, figsize=(12, 8), sharex=True, constrained_layout=True)
+    fig, axes = plt.subplots(2, 1, figsize=(13, 8.5), sharex=True)
     for ax, values, title, color in [
         (axes[0], report.largest_gap_days, "All 100 users", "#386cb0"),
         (axes[1], report.loc[report.modeling_subset, "largest_gap_days"], "94-user modeling subset", "#f0027f"),
     ]:
-        ax.hist(values, bins=bins, color=color, edgecolor="white", linewidth=0.7)
-        ax.axvline(180, color="black", linestyle="--", linewidth=1.2, label="180 days")
+        n = len(values)
+        over = int((values >= 180).sum())
+        ax.hist(values, bins=bins, color=color, edgecolor="white", linewidth=0.8)
+        ax.axvspan(180, upper, color="#555555", alpha=0.08, label="At least 180 days")
+        ax.axvline(180, color="black", linestyle="--", linewidth=1.4)
+        ax.text(0.99, 0.92, f"n = {n} users\n≥180 days: {over} ({over/n:.0%})",
+                transform=ax.transAxes, ha="right", va="top", fontsize=10,
+                bbox=dict(boxstyle="round,pad=0.35", facecolor="white", edgecolor="#bbbbbb"))
+        heights, edges = np.histogram(values, bins=bins)
+        for count, left, right in zip(heights, edges[:-1], edges[1:]):
+            if count:
+                ax.text((left + right) / 2, count + 0.35, str(int(count)), ha="center", va="bottom", fontsize=8)
         ax.set_ylabel("Number of users")
         ax.set_title(title)
         ax.grid(axis="y", alpha=0.25)
-        ax.legend()
-    axes[1].set_xlabel("Maximum positive timestamp gap per user (days)")
+        ax.legend(loc="upper left")
+    axes[1].set_xlabel("Largest gap between consecutive recorded timestamps (days)")
     axes[1].set_xlim(0, upper)
-    fig.suptitle("Distribution of users' maximum timestamp gaps", fontsize=14)
-    fig.savefig(FIGURES / "maximum_gap_distribution.png", dpi=180)
+    axes[1].set_xticks(np.arange(0, upper + 1, 60))
+    fig.suptitle("How much inactivity separates users' recorded sessions?", fontsize=16, fontweight="bold", y=0.985)
+    fig.text(0.5, 0.955, "Each bar counts users by their largest timestamp gap; the shaded region marks gaps of 180 days or more.",
+             ha="center", va="top", fontsize=10, color="#444444")
+    fig.subplots_adjust(top=0.86, bottom=0.10, hspace=0.24, left=0.07, right=0.98)
+    fig.savefig(FIGURES / "maximum_gap_distribution.png", dpi=220, bbox_inches="tight")
     plt.close(fig)
     print(counts.to_string(index=False))
     print(f"Saved {FIGURES / 'maximum_gap_distribution.png'}")

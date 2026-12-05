@@ -1,26 +1,22 @@
 \documentclass[10pt,twocolumn]{article}
 \usepackage[letterpaper,margin=0.65in,columnsep=0.24in]{geometry}
-\usepackage{times,microtype,booktabs,graphicx,amsmath,amssymb,array,url,xcolor,caption}
+\usepackage{times,microtype,booktabs,graphicx,amsmath,amssymb,array,url,xcolor,caption,titling}
 \usepackage[hidelinks]{hyperref}
-\graphicspath{{../../clarkson2_30day_model/figures/}{../../clarkson2_30day_model/results/figures/}{../../clarkson2_30day_model/results/model_editing/figures/}{../../clarkson2_30day_model/results/protocol_audit/}}
+\graphicspath{{../../clarkson2_30day_model/figures/}{../../clarkson2_30day_model/results/figures/}{../../clarkson2_30day_model/results/model_editing/figures/}{../../clarkson2_30day_model/results/protocol_audit/}{../../clarkson2_attention_model/figures/}}
 \setlength{\parindent}{1em}\setlength{\parskip}{3pt}
+\setlength{\droptitle}{-1.0em}
 \title{\textbf{AWARe: Longitudinal Drift and Model Adaptation for Biometric Authentication}}
-\author{Biometric Term Project}
+\author{Keyaba Gohil \quad Sai Akshitha Boddupalli}
 \date{November 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-Behavioral biometric authentication is evaluated most credibly when the data construction, chronology, threshold, and adaptation protocol are all explicit. This report extends Checkpoint 1 with a corrected press/release pairing implementation and a complete audit of pairing quality and split integrity. The corrected pipeline retains 5,446,492 valid FIFO pairs and 41,802 chronological 50-pair windows from 89 users. The operational threshold is calibrated once from training calibration windows and reused unchanged. The frozen encoder has 14.86\% FRR on the first held-out test period and 53.40\% FRR in Stage 2 under the broad pooled evaluation. ROME is evaluated separately on 33 users eligible for all required stages: on that matched population, macro FRR falls from 51.36\% to 34.86\% while macro FAR rises from 11.72\% to 16.64\%. The 9.44\% frozen Stage 2 FAR reported for the broad population is therefore not the same aggregation. Full fine-tuning lowers Stage 2 FRR further in the current multi-seed comparison, but with a larger FAR cost. The results support adaptation as a drift-mitigation mechanism, not as a free improvement: every intervention must be evaluated on both continuity and impostor rejection.
+Longitudinal behavioral biometric authentication must remain reliable as a user's typing behavior changes over time. We present AWARe, a timing-based keystroke-authentication pipeline that combines corrected press/release pairing, chronological 50-pair windows, a Transformer encoder, and a fixed global decision threshold transferred across later periods. The evaluation separates enrollment, adaptation, and held-out longitudinal stages while auditing event reuse, split integrity, and pairing quality. On the frozen model, false rejection rises from 14.86\% in the early held-out test period to 53.40\% in Stage 2, demonstrating substantial behavioral drift. Parameter-efficient ROME editing reduces matched-population Stage 2 false rejection from 51.36\% to 34.86\%, but increases false acceptance from 11.72\% to 16.64\%. Full fine-tuning achieves a lower Stage 2 false-rejection rate of 33.81\%, accompanied by a larger false-acceptance rate of 23.01\%. These results show that longitudinal adaptation can recover genuine-user continuity, but improvements must be reported together with their impostor-acceptance cost under a fixed operational threshold.
 \end{abstract}
 \noindent\textbf{Keywords:} keystroke dynamics, behavioral biometrics, concept drift, Transformer, model editing, fine-tuning
 
 \section{Introduction}
 Keystroke dynamics offers passive and inexpensive behavioral authentication, but a user's typing behavior is not stationary. Fatigue, device context, task, and time can move the genuine score distribution away from the enrollment distribution. A useful longitudinal study therefore needs three properties: a trustworthy event-to-feature pipeline, a chronological evaluation that prevents event reuse, and an operational decision threshold that is not reoptimized after observing each future period.
-
-This report responds directly to the Checkpoint 1 feedback. The contributions are: (i) a corrected release-to-press feature and policy audit; (ii) event, pair, window, chronology, and boundary-embargo checks; (iii) an explicitly fixed global threshold contrasted with local diagnostic thresholds; and (iv) a full comparison of frozen inference, ROME editing, full fine-tuning, last-layer tuning, and LoRA.
-
-\section{Changes Since Checkpoint 1}
-The original implementation computed release-to-press from a state variable that was not updated after a valid release. The corrected implementation updates \texttt{previous\_release} for every valid release, emits stable identifiers of the form \texttt{user:segment:burst:pair}, and rebuilds the cleaned events, windows, sequences, scaler, baseline, ROME analysis, and fine-tuning results. The new protocol also audits event and window reuse, reports wall-clock overlap separately from pair reuse, removes one window adjacent to each split boundary as a sensitivity analysis, and makes the fixed-threshold analysis primary.
 
 \section{Related Work}
 Keystroke dynamics has been studied as a behavioral biometric since early work on habitual typing rhythm \cite{monrose2000,revett2009}. These studies established that timing patterns can distinguish users, but their evaluation settings generally emphasize verification performance under a relatively short or fixed collection protocol. Benchmark comparisons show that anomaly-detection performance is sensitive to both algorithm and protocol choices \cite{killourhy2009}; this motivates treating data construction, chronology, and threshold selection as part of the experiment rather than as implementation details.
@@ -49,13 +45,30 @@ Model editing & localized neural adaptation & recovery can trade against imposto
 \end{table}
 
 \section{System and Data Pipeline}
+The Clarkson II events are converted to valid press/release pairs, grouped into bursts, and divided into non-overlapping windows of 50 pairs. Each window contains hold time, press-to-press time, release-to-press time, and inter-event time statistics. The encoder is a timing-only Transformer with a 32-dimensional embedding. A user prototype is the mean embedding of that user's original training windows, and authentication accepts a query when its distance to the claimed prototype is at most the threshold.
+
 \begin{figure}[t]
 \centering\includegraphics[width=\columnwidth]{architecture_overview.png}
 \caption{Reproducible AWARe pipeline. The scaler and enrollment prototypes are learned from training data; later periods are evaluation or adaptation inputs only.}
 \end{figure}
-The Clarkson II events are converted to valid press/release pairs, grouped into bursts, and divided into non-overlapping windows of 50 pairs. Each window contains hold time, press-to-press time, release-to-press time, and inter-event time statistics. The encoder is a timing-only Transformer with a 32-dimensional embedding. A user prototype is the mean embedding of that user's original training windows, and authentication accepts a query when its distance to the claimed prototype is at most the threshold.
 
 The first-30-day capped dataset retains each user's events from that user's first timestamp through the first 30 calendar days. Windows are ordered chronologically per user and divided into 60\% training, 20\% adaptation/calibration, and 20\% first-30-day test data. After day 30, each user's remaining timestamps are divided into three equal chronological intervals. These user-specific relative stages are not fixed global periods such as days 30--60, 60--90, and 90--120; their durations differ because users have different amounts of remaining activity.
+
+The 30-day enrollment boundary is supported by the observed coverage distribution. Across the 100 source users, 87 have at least 30 days of observations and 13 have shorter coverage. Thus, 30 days captures a common initial behavior period for most users while preserving a consistent calendar-based baseline. The shorter-coverage users are retained in the audit but are flagged as limited-coverage cases; the cutoff is a pragmatic coverage and protocol choice, not a claim that 30 days is mathematically optimal.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{data_availability_30day_cutoff.png}
+\caption{Per-user data availability relative to the 30-day enrollment boundary. The first bin contains 13 shorter-coverage users, while 87 of 100 users have at least 30 days of observations. This supports a consistent 30-day baseline without discarding most of the cohort.}
+\label{fig:data-availability}
+\end{figure}
+
+The timestamp-gap audit provides context for this longitudinal design. For each user, we compute the largest positive gap between consecutive recorded timestamps and count users in 30-day bins. Figure~\ref{fig:gap-distribution} is a coverage diagnostic, not a count of users active on each calendar day: it shows how much inactivity separates each user's recorded sessions. In the full cohort, 32 users have a largest gap below 30 days, while 20 users (20\%) have a largest gap of at least 180 days. The 94-user modeling subset has the same 20 users above the 180-day marker (21\%). These gaps motivate treating later activity as chronological stages and caution against interpreting elapsed time as a uniform global calendar for every user.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{maximum_gap_distribution.png}
+\caption{Distribution of the largest gap between consecutive recorded timestamps for each user. Bars show user counts in 30-day bins; the shaded region marks gaps of at least 180 days. This is a session-coverage diagnostic, not daily active-user volume.}
+\label{fig:gap-distribution}
+\end{figure}
 
 \begin{table}[t]
 \centering\scriptsize
@@ -145,6 +158,14 @@ The 30-day windows are ordered per user, and same-user participation across trai
 
 The primary threshold is calibrated from the final 20\% of each user's training windows, using prototypes formed from the first 80\%. That one threshold is then applied to training, adaptation, early test, Stage 1, Stage 2, and Stage 3. A locally optimized EER threshold is shown only diagnostically. Threshold movement is therefore separated from movement of the score distribution.
 
+Figure~\ref{fig:threshold-calibration} shows the threshold sweep used for this decision. As the distance threshold increases, more queries are accepted: FAR rises while FRR falls. The selected value $\tau=0.9336$ is the calibration operating point where the two error rates are closest, giving an approximate EER of 6.71\%. This is why the threshold is not a hand-picked value. It is selected only from enrollment-period calibration data, then frozen before later-stage evaluation. The later-stage FAR and FRR values are therefore allowed to differ; they measure the effect of longitudinal score-distribution drift under the same deployed boundary.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{calibration_far_frr_vs_threshold.png}
+\caption{Enrollment-period threshold calibration. FAR and FRR are evaluated across candidate distance thresholds; the dashed line marks the selected $\tau=0.9336$ and the annotated point is the approximate calibration EER.}
+\label{fig:threshold-calibration}
+\end{figure}
+
 \begin{table}[t]
 \centering\scriptsize
 \caption{Fixed global threshold versus local diagnostic threshold. Rates are percentages.}
@@ -229,7 +250,7 @@ For ROME, the corrected population result is a Stage 2 macro FRR reduction of 16
 \end{figure}
 \begin{figure}[t]
 \centering\includegraphics[width=\columnwidth]{det_comparison.png}
-\caption{Fixed-threshold DET operating points on shared axes. These points are not locally reoptimized curves.}
+\caption{Fixed-threshold DET operating points on shared axes. Color identifies the method; marker shape identifies the stage: circle = Early Test, square = Stage 2 primary holdout, and triangle = Stage 3 secondary holdout. Connected segments show chronological movement. These are fixed-threshold operating points, not locally reoptimized curves.}
 \end{figure}
 
 \section{Counts, Statistics, and Error Analysis}

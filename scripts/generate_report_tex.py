@@ -107,7 +107,7 @@ def build():
 \begin{document}
 \maketitle
 \begin{abstract}
-Behavioral biometric authentication is evaluated most credibly when the data construction, chronology, threshold, and adaptation protocol are all explicit. This report extends Checkpoint 1 with a corrected press/release pairing implementation and a complete audit of pairing quality and split integrity. The corrected pipeline retains 5,446,492 valid FIFO pairs and 41,802 chronological 50-pair windows from 89 users. The operational threshold is calibrated once from training calibration windows and reused unchanged. The frozen encoder has 14.86\% FRR on the first held-out test period and 53.40\% FRR in Stage 2 under the broad pooled evaluation. ROME is evaluated separately on 33 users eligible for all required stages: on that matched population, macro FRR falls from 51.36\% to 34.86\% while macro FAR rises from 11.72\% to 16.64\%. The 9.44\% frozen Stage 2 FAR reported for the broad population is therefore not the same aggregation. Full fine-tuning lowers Stage 2 FRR further in the current multi-seed comparison, but with a larger FAR cost. The results support adaptation as a drift-mitigation mechanism, not as a free improvement: every intervention must be evaluated on both continuity and impostor rejection.
+Longitudinal behavioral biometric authentication must remain reliable as a user's typing behavior changes over time. We present AWARe, a timing-based keystroke-authentication pipeline that combines corrected press/release pairing, chronological 50-pair windows, a Transformer encoder, and a fixed global decision threshold transferred across later periods. The evaluation separates enrollment, adaptation, and held-out longitudinal stages while auditing event reuse, split integrity, and pairing quality. On the frozen model, false rejection rises from 14.86\% in the early held-out test period to 53.40\% in Stage 2, demonstrating substantial behavioral drift. Parameter-efficient ROME editing reduces matched-population Stage 2 false rejection from 51.36\% to 34.86\%, but increases false acceptance from 11.72\% to 16.64\%. Full fine-tuning achieves a lower Stage 2 false-rejection rate of 33.81\%, accompanied by a larger false-acceptance rate of 23.01\%. These results show that longitudinal adaptation can recover genuine-user continuity, but improvements must be reported together with their impostor-acceptance cost under a fixed operational threshold.
 \end{abstract}
 \noindent\textbf{Keywords:} keystroke dynamics, behavioral biometrics, concept drift, Transformer, model editing, fine-tuning
 
@@ -307,7 +307,7 @@ For ROME, the corrected population result is a Stage 2 macro FRR reduction of __
 \end{figure}
 \begin{figure}[t]
 \centering\includegraphics[width=\columnwidth]{det_comparison.png}
-\caption{Fixed-threshold DET operating points on shared axes. These points are not locally reoptimized curves.}
+\caption{Fixed-threshold DET operating points on shared axes. Each method has three dots, representing Early Test, Stage 2, and Stage 3 in chronological order; the connected segments show movement between those periods. These points are not locally reoptimized curves.}
 \end{figure}
 
 \section{Counts, Statistics, and Error Analysis}
