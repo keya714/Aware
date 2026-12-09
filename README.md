@@ -16,10 +16,11 @@ python -m pip install -r requirements.txt
 
 ## Clarkson II data access and placement
 
-Clarkson II is not redistributed in this repository. Request the dataset from
-Clarkson CITeR by contacting `dhou@clarkson.edu` and identifying the release;
-access requires an agreement with the dataset authors. After approval, place
-the extracted raw user files under:
+This project uses the [Clarkson University Keystroke Dataset II](https://citer.clarkson.edu/clarkson-university-keystroke-dataset-ii/).
+The dataset is not redistributed in this repository. Request access from
+Clarkson CITeR by contacting `citer@clarkson.edu` and identifying the
+Clarkson II release; access requires an agreement with the dataset authors.
+After approval, place the extracted raw user files under:
 
 ```text
 filtered_dataset/
@@ -30,6 +31,12 @@ The preprocessing notebooks also accept a sibling `clarkson2/` directory;
 
 Do not commit the raw archive, extracted event logs, or generated model data.
 The `.gitignore` rules exclude local data and generated outputs.
+
+For the course submission, the implementation ZIP must contain code and
+configuration only. Do not include `ClarksonI/`, `KBOC/`, `filtered_dataset/`,
+the raw Clarkson archives, or generated dataset/model-output directories.
+The final paper is submitted separately as
+`output/pdf/final_report.pdf`.
 
 ## Repository map and reproducibility workflow
 
@@ -75,8 +82,8 @@ python scripts/reproduce_checkpoint.py --skip-experiments
 ```
 
 The stable report outputs are
-`output/latex/AWARe_Checkpoint2_updated.tex` and
-`output/pdf/AWARe_Checkpoint2_updated.pdf`. Protocol audits are under
+`output/latex/final_report.tex` and
+`output/pdf/final_report.pdf`. Protocol audits are under
 `clarkson2_30day_model/results/protocol_audit/`, fine-tuning outputs under
 `clarkson2_30day_model/results/fine_tuning/`, and error-analysis artifacts
 under `clarkson2_30day_model/results/error_analysis/`.
