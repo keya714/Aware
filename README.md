@@ -16,7 +16,7 @@ python -m pip install -r requirements.txt
 
 ## Clarkson II data access and placement
 
-This project uses the [Clarkson University Keystroke Dataset II](https://citer.clarkson.edu/clarkson-university-keystroke-dataset-ii/).
+This project uses the [Clarkson University Keystroke Dataset II](https://ieeexplore.ieee.org/ielaam/8423754/9205179/9123909-aam.pdf?tag=1).
 The dataset is not redistributed in this repository. Request access from
 Clarkson CITeR by contacting `citer@clarkson.edu` and identifying the
 Clarkson II release; access requires an agreement with the dataset authors.
