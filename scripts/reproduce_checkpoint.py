@@ -27,7 +27,7 @@ def main():
         run([PY, "clarkson2_30day_model/model_editing.py"])
     run([PY, "scripts/generate_checkpoint_artifacts.py"])
     run([PY, "scripts/generate_report_tex.py"])
-    tex = ROOT / "output/latex/AWARe_Checkpoint2_updated.tex"; pdf = ROOT / "output/pdf"; pdf.mkdir(parents=True, exist_ok=True)
+    tex = ROOT / "output/latex/final_report.tex"; pdf = ROOT / "output/pdf"; pdf.mkdir(parents=True, exist_ok=True)
     run(["tectonic", "--outdir", str(pdf), str(tex)])
     print("Checkpoint artifacts and PDF regenerated.")
 

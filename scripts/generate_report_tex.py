@@ -97,12 +97,13 @@ def build():
     full2 = ft[(ft.method == "full_finetune") & (ft.period == "stage_2")].iloc[0]
     text = r'''\documentclass[10pt,twocolumn]{article}
 \usepackage[letterpaper,margin=0.65in,columnsep=0.24in]{geometry}
-\usepackage{times,microtype,booktabs,graphicx,amsmath,amssymb,array,url,xcolor,caption}
+\usepackage{times,microtype,booktabs,graphicx,amsmath,amssymb,array,url,xcolor,caption,titling}
 \usepackage[hidelinks]{hyperref}
 \graphicspath{{../../clarkson2_30day_model/figures/}{../../clarkson2_30day_model/results/figures/}{../../clarkson2_30day_model/results/model_editing/figures/}{../../clarkson2_30day_model/results/protocol_audit/}}
 \setlength{\parindent}{1em}\setlength{\parskip}{3pt}
+\setlength{\droptitle}{-1.0em}
 \title{\textbf{AWARe: Longitudinal Drift and Model Adaptation for Biometric Authentication}}
-\author{Biometric Term Project}
+\author{Keyaba Gohil \quad Sai Akshitha Boddupalli}
 \date{November 2026}
 \begin{document}
 \maketitle
@@ -113,11 +114,6 @@ Longitudinal behavioral biometric authentication must remain reliable as a user'
 
 \section{Introduction}
 Keystroke dynamics offers passive and inexpensive behavioral authentication, but a user's typing behavior is not stationary. Fatigue, device context, task, and time can move the genuine score distribution away from the enrollment distribution. A useful longitudinal study therefore needs three properties: a trustworthy event-to-feature pipeline, a chronological evaluation that prevents event reuse, and an operational decision threshold that is not reoptimized after observing each future period.
-
-This report responds directly to the Checkpoint 1 feedback. The contributions are: (i) a corrected release-to-press feature and policy audit; (ii) event, pair, window, chronology, and boundary-embargo checks; (iii) an explicitly fixed global threshold contrasted with local diagnostic thresholds; and (iv) a full comparison of frozen inference, ROME editing, full fine-tuning, last-layer tuning, and LoRA.
-
-\section{Changes Since Checkpoint 1}
-The original implementation computed release-to-press from a state variable that was not updated after a valid release. The corrected implementation updates \texttt{previous\_release} for every valid release, emits stable identifiers of the form \texttt{user:segment:burst:pair}, and rebuilds the cleaned events, windows, sequences, scaler, baseline, ROME analysis, and fine-tuning results. The new protocol also audits event and window reuse, reports wall-clock overlap separately from pair reuse, removes one window adjacent to each split boundary as a sensitivity analysis, and makes the fixed-threshold analysis primary.
 
 \section{Related Work}
 Keystroke dynamics has been studied as a behavioral biometric since early work on habitual typing rhythm \cite{monrose2000,revett2009}. These studies established that timing patterns can distinguish users, but their evaluation settings generally emphasize verification performance under a relatively short or fixed collection protocol. Benchmark comparisons show that anomaly-detection performance is sensitive to both algorithm and protocol choices \cite{killourhy2009}; this motivates treating data construction, chronology, and threshold selection as part of the experiment rather than as implementation details.
@@ -146,11 +142,12 @@ Model editing & localized neural adaptation & recovery can trade against imposto
 \end{table}
 
 \section{System and Data Pipeline}
+The Clarkson II events are converted to valid press/release pairs, grouped into bursts, and divided into non-overlapping windows of 50 pairs. Each window contains hold time, press-to-press time, release-to-press time, and inter-event time statistics. The encoder is a timing-only Transformer with a 32-dimensional embedding. A user prototype is the mean embedding of that user's original training windows, and authentication accepts a query when its distance to the claimed prototype is at most the threshold.
+
 \begin{figure}[t]
 \centering\includegraphics[width=\columnwidth]{architecture_overview.png}
 \caption{Reproducible AWARe pipeline. The scaler and enrollment prototypes are learned from training data; later periods are evaluation or adaptation inputs only.}
 \end{figure}
-The Clarkson II events are converted to valid press/release pairs, grouped into bursts, and divided into non-overlapping windows of 50 pairs. Each window contains hold time, press-to-press time, release-to-press time, and inter-event time statistics. The encoder is a timing-only Transformer with a 32-dimensional embedding. A user prototype is the mean embedding of that user's original training windows, and authentication accepts a query when its distance to the claimed prototype is at most the threshold.
 
 The first-30-day capped dataset retains each user's events from that user's first timestamp through the first 30 calendar days. Windows are ordered chronologically per user and divided into 60\% training, 20\% adaptation/calibration, and 20\% first-30-day test data. After day 30, each user's remaining timestamps are divided into three equal chronological intervals. These user-specific relative stages are not fixed global periods such as days 30--60, 60--90, and 90--120; their durations differ because users have different amounts of remaining activity.
 
@@ -234,7 +231,7 @@ The audit counts distinguish valid rows from rejected candidate pairs. In the pa
 FIFO is used for the primary pipeline because it matches the oldest outstanding press for a repeated key, follows the predefined chronological project protocol, and keeps policy selection independent of downstream model scores. LIFO matches the newest outstanding press and therefore produces a different quality profile, while conservative non-overlap rejects overlapping presses. Both are retained as sensitivity policies rather than alternative primary datasets.
 
 \section{Split Integrity and Threshold Protocol}
-The 30-day windows are ordered per user, and same-user participation across train, adaptation, and test is intentional for longitudinal verification. It is not event leakage: pair identifiers, window identifiers, and event membership are checked separately. The audit reports zero pair IDs shared across splits and unique window IDs. Wall-clock intervals are reported independently because simultaneous key presses can produce overlapping time intervals without reusing a pair. A one-window embargo removes the last training window, both adaptation boundary windows, and the first test window for each user; its results are saved in \texttt{embargo\_sensitivity.csv}.
+The 30-day windows are ordered per user, and same-user participation across train, adaptation, and test is intentional for longitudinal verification. It is not event leakage: pair identifiers, window identifiers, and event membership are checked separately. The audit reports zero pair IDs shared across splits and unique window IDs. Wall-clock intervals are reported independently because simultaneous key presses can produce overlapping time intervals without reusing a pair. A one-window embargo removes the last training window, both adaptation boundary windows, and the first test window for each user as a sensitivity check.
 
 The primary threshold is calibrated from the final 20\% of each user's training windows, using prototypes formed from the first 80\%. That one threshold is then applied to training, adaptation, early test, Stage 1, Stage 2, and Stage 3. A locally optimized EER threshold is shown only diagnostically. Threshold movement is therefore separated from movement of the score distribution.
 
@@ -302,12 +299,9 @@ __METHOD_ROWS__
 For ROME, the corrected population result is a Stage 2 macro FRR reduction of __ROME_S2_FRR__ percentage points with a FAR increase of __ROME_S2_FAR__ points. Stage 3 shows a __ROME_S3_FRR__-point FRR reduction and a __ROME_S3_FAR__-point FAR increase. No users meet the full success criterion in the current ROME population result, so the negative practical result is retained. The full fine-tuning Stage 2 result is __FULL_S2_FRR__\% FRR and __FULL_S2_FAR__\% FAR averaged over the saved seeds; this lower FRR is accompanied by the largest security cost among the conventional tuning methods.
 
 \begin{figure}[t]
-\centering\includegraphics[width=\columnwidth]{method_tradeoff_comparison.png}
-\caption{Stage-wise fixed-threshold trade-off across fine-tuning methods and ROME. Lower-left is preferable; movement toward lower FRR must be read jointly with FAR.}
-\end{figure}
-\begin{figure}[t]
+\addtocounter{figure}{1}
 \centering\includegraphics[width=\columnwidth]{det_comparison.png}
-\caption{Fixed-threshold DET operating points on shared axes. Each method has three dots, representing Early Test, Stage 2, and Stage 3 in chronological order; the connected segments show movement between those periods. These points are not locally reoptimized curves.}
+\caption{Fixed-threshold DET operating points on shared axes. Color identifies the method; marker shape identifies the stage: circle = Early Test, square = Stage 2 primary holdout, and triangle = Stage 3 secondary holdout. Connected segments show chronological movement. These are fixed-threshold operating points, not locally reoptimized curves.}
 \end{figure}
 
 \section{Counts, Statistics, and Error Analysis}
@@ -322,7 +316,7 @@ __COUNT_ROWS__
 \bottomrule
 \end{tabular}
 \end{table}
-Fine-tuning outputs include per-user means, medians, bootstrap intervals, parameter displacement, training time, and trainable-parameter counts. Paired Wilcoxon tests are saved for the held-out comparisons. The report generator does not infer a causal explanation from a single failure: it extracts the largest observed Stage 2 FRR and FAR changes and labels the resulting explanations as hypotheses. These cases are available in \texttt{results/error\_analysis/error\_cases.csv}, with genuine/impostor counts and before/after measurements.
+Fine-tuning outputs include per-user means, medians, bootstrap intervals, parameter displacement, training time, and trainable-parameter counts. Paired Wilcoxon tests are used for the held-out comparisons. The analysis does not infer a causal explanation from a single failure: it identifies the largest observed Stage 2 FRR and FAR changes and treats the resulting explanations as hypotheses.
 
 The frozen model's FRR rises from 14.86\% on the first held-out test period to 43.64\% in Stage 1, 53.40\% in Stage 2, and 44.05\% in Stage 3, while FAR rises more modestly from 6.99\% to 9.44\% in Stage 2. This pattern is consistent with a larger shift in genuine-user distances than in impostor distances. The user-level drift audit measures the increase relative to each user's first-30-day test distance; it identifies 74 ranked users, with user 163748 having the largest mean absolute drift of 0.6875 and a maximum relative drift of 1.9013. These are measured score and embedding changes, not causal explanations.
 
@@ -346,10 +340,12 @@ __ERROR_CASE_ROWS__
 \section{Discussion and Limitations}
 The corrected release-to-press feature improves data validity but does not by itself eliminate drift. The largest operational gap occurs in Stage 2, where the frozen score distribution moves away from the training calibration. Local threshold optimization can make a period appear better by moving the decision boundary, which is why fixed-global results are primary. ROME demonstrates measurable recovery with a small parameter edit, but its FAR increase and zero success rate under the predefined joint criterion prevent a claim of practical superiority. Full fine-tuning is more effective on FRR in this run, but it changes many more parameters and has a larger FAR cost; LoRA and last-layer tuning are more conservative alternatives.
 
-The study remains limited by the timing-only representation, the number of eligible users for some intervention analyses, and the computational budget for adaptation. The longitudinal split intentionally allows repeated users, so it measures future behavior of known users rather than new-user generalization. The repository therefore preserves both the raw audit tables and the exact configuration needed to reproduce the reported conclusions.
+The study remains limited by the timing-only representation, the number of eligible users for some intervention analyses, and the computational budget for adaptation. The longitudinal split intentionally allows repeated users, so it measures future behavior of known users rather than new-user generalization. These limitations mean that the results should be interpreted as evidence about this protocol and cohort, rather than as a universal ranking of adaptation methods.
 
 \section{Conclusion}
-This checkpoint now connects the professor's data-integrity concerns to a reproducible experimental conclusion. Pairing is corrected and audited, overlap is measured at event and window levels, thresholds are fixed operationally, and adaptation methods are compared on held-out later stages. The results support drift-aware adaptation, but the FAR increase shows why recovery must be reported together with security cost.
+This study establishes a reproducible longitudinal evaluation for timing-based biometric authentication. Corrected press/release pairing, chronological windows, split-integrity checks, and a threshold calibrated before later-stage evaluation provide a consistent basis for measuring behavioral drift. The frozen model shows that genuine-user distances can deteriorate substantially after enrollment, especially in the primary held-out stage, while impostor behavior changes more modestly.
+
+Adaptation can recover part of the lost genuine-user continuity, but the improvement is not free. ROME reduces false rejection with a relatively small update, while full fine-tuning achieves a lower false-rejection rate at a larger false-acceptance cost. These results support evaluating FAR and FRR together under a fixed operational threshold rather than selecting a method from a single metric or a locally reoptimized period. Overall, the findings favor drift-aware monitoring and conservative adaptation, with future work needed to test broader cohorts, richer behavioral features, and longer deployment horizons.
 
 \begin{thebibliography}{9}\scriptsize
 \bibitem{monrose2000} F. Monrose and A. D. Rubin, ``Keystroke dynamics as a biometric for authentication,'' \emph{Future Generation Computer Systems}, 2000, doi:10.1016/S0167-739X(99)00059-X.
@@ -364,8 +360,8 @@ This checkpoint now connects the professor's data-integrity concerns to a reprod
 '''
     replacements = {"__PAIR_ROWS__": pair_rows, "__PROTOCOL_ROWS__": protocol_table(), "__METHOD_ROWS__": method_table(), "__ROME_MATCHED_ROWS__": rome_matched_table(), "__STAGE_ROWS__": stage_table(), "__COUNT_ROWS__": counts_table(), "__ERROR_CASE_ROWS__": error_case_table(), "__VALID_PAIRS__": f"{int(dist['total_pairs']):,}", "__RTP_NONNULL__": f"{int(dist['n']):,}", "__RTP_FRACTION__": f"{100*dist['non_null_fraction']:.2f}", "__RTP_MEDIAN__": f"{dist['seconds']['median']:.3f}", "__RTP_P95__": f"{dist['seconds']['p95']:.3f}", "__RTP_P99__": f"{dist['seconds']['p99']:.3f}", "__ROME_S2_FRR__": f"{r2.macro_frr_reduction_pp:.2f}", "__ROME_S2_FAR__": f"{r2.macro_far_increase_pp:.2f}", "__ROME_S3_FRR__": f"{r3.macro_frr_reduction_pp:.2f}", "__ROME_S3_FAR__": f"{r3.macro_far_increase_pp:.2f}", "__FULL_S2_FRR__": f"{100*full2.mean_frr:.2f}", "__FULL_S2_FAR__": f"{100*full2.mean_far:.2f}"}
     for key, value in replacements.items(): text = text.replace(key, value)
-    (OUT / "AWARe_Checkpoint2_updated.tex").write_text(text, encoding="utf-8")
-    print(OUT / "AWARe_Checkpoint2_updated.tex")
+    (OUT / "final_report.tex").write_text(text, encoding="utf-8")
+    print(OUT / "final_report.tex")
 
 
 if __name__ == "__main__": build()
